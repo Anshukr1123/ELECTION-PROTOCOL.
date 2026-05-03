@@ -1,0 +1,14 @@
+{
+  "name": " Election Guide AI",
+  "description": "An interactive AI-powered assistant designed to educate users about the election process, voter registration, and civic participation through a simple, engaging interface.",
+  "requestFramePermissions": [
+    "geolocation",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "AI Chatbot",
+    "Interactive Timeline",
+    "Gamified Learning",
+    "Multi-language Support"
+  ]
+}

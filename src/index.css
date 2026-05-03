@@ -1,0 +1,55 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  
+  --color-brand-bg: #09090b;      /* Zinc 950 */
+  --color-brand-card: #18181b;    /* Zinc 900 */
+  --color-brand-border: #27272a;  /* Zinc 800 */
+  --color-brand-primary: #ffffff;
+}
+
+/* Low Data Mode Overrides */
+.low-data-mode img:not([alt="Profile"]), 
+.low-data-mode .bg-cover,
+.low-data-mode .bg-center {
+  display: none !important;
+}
+
+.low-data-mode * {
+  animation: none !important;
+  transition: none !important;
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@layer base {
+  body {
+    @apply bg-brand-bg text-zinc-400 font-sans antialiased selection:bg-white selection:text-black;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tighter text-white font-bold;
+  }
+}
+
+.mono-label {
+  @apply font-mono text-[10px] uppercase tracking-widest text-zinc-500;
+}
+
+.glass-card {
+  @apply bg-zinc-900/50 backdrop-blur-xl border border-zinc-800 shadow-2xl;
+}
+
+.prose h1, .prose h2, .prose h3 {
+  @apply font-display font-bold text-white tracking-tight;
+}
+
+.prose p {
+  @apply leading-relaxed text-zinc-400;
+}

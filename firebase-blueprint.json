@@ -1,0 +1,132 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Stores user preferences and progress.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "location": { "type": "string" },
+        "language": { "type": "string" },
+        "isRegistered": { "type": "boolean" },
+        "hasVoterId": { "type": "boolean" },
+        "region": { "type": "string" },
+        "completedQuizzes": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "ElectionStep": {
+      "title": "Election Step",
+      "description": "Details about a specific stage in the election process.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "order": { "type": "integer" },
+        "icon": { "type": "string" },
+        "category": { "type": "string" }
+      },
+      "required": ["title", "description", "order"]
+    },
+    "ElectionDate": {
+      "title": "Election Date",
+      "description": "Important dates for registration, voting, etc.",
+      "type": "object",
+      "properties": {
+        "event": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "region": { "type": "string" },
+        "description": { "type": "string" },
+        "type": { "type": "string", "enum": ["registration", "voting", "results", "general"] }
+      },
+      "required": ["event", "date", "type"]
+    },
+    "Quiz": {
+      "title": "Quiz",
+      "description": "Educational quiz questions.",
+      "type": "object",
+      "properties": {
+        "question": { "type": "string" },
+        "options": { "type": "array", "items": { "type": "string" } },
+        "correctAnswer": { "type": "integer" },
+        "explanation": { "type": "string" },
+        "category": { "type": "string" }
+      },
+      "required": ["question", "options", "correctAnswer"]
+    },
+    "ChatSession": {
+      "title": "Chat Session",
+      "description": "A conversation session for the chat assistant.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "createdAt", "updatedAt"]
+    },
+    "AppNotification": {
+      "title": "Notification",
+      "description": "A system alert or user notification.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "type": { "type": "string", "enum": ["registration", "voting", "booth", "system"] },
+        "region": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "isRead": { "type": "boolean" },
+        "priority": { "type": "string", "enum": ["low", "medium", "high"] }
+      },
+      "required": ["title", "body", "type", "timestamp"]
+    },
+    "ChatMessage": {
+      "title": "Chat Message",
+      "description": "A single message in a chat session.",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string" },
+        "sender": { "type": "string", "enum": ["user", "ai"] },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["text", "sender", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/userProfiles/{uid}": {
+      "schema": "UserProfile",
+      "description": "User profiles indexed by UID."
+    },
+    "/electionSteps/{stepId}": {
+      "schema": "ElectionStep",
+      "description": "Standardized election process steps."
+    },
+    "/electionDates/{dateId}": {
+      "schema": "ElectionDate",
+      "description": "Key deadlines and event dates."
+    },
+    "/quizzes/{quizId}": {
+      "schema": "Quiz",
+      "description": "Educational quizzes."
+    },
+    "/chatSessions/{sessionId}": {
+      "schema": "ChatSession",
+      "description": "Metadata for individual chat sessions."
+    },
+    "/chatSessions/{sessionId}/messages/{messageId}": {
+      "schema": "ChatMessage",
+      "description": "Messages belonging to a specific chat session."
+    },
+    "/systemNotifications/{notificationId}": {
+      "schema": "AppNotification",
+      "description": "Global or regional alerts broadcast to all matching users."
+    },
+    "/userProfiles/{userId}/inbox/{messageId}": {
+      "schema": "AppNotification",
+      "description": "Personalized notifications for a specific user."
+    }
+  }
+}

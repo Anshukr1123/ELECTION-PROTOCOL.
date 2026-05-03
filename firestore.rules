@@ -1,0 +1,135 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Entity Validations ---
+
+    function isValidUserProfile(data) {
+      return data.uid == request.auth.uid
+        && data.createdAt is timestamp
+        && (data.get('name', '') is string && data.get('name', '').size() <= 100)
+        && (data.get('location', '') is string && data.get('location', '').size() <= 100)
+        && (data.get('language', '') is string && data.get('language', '').size() <= 20)
+        && (data.get('isRegistered', false) is bool)
+        && (data.get('hasVoterId', false) is bool)
+        && (data.get('region', '') is string && data.get('region', '').size() <= 100)
+        && (data.get('completedQuizzes', []) is list && data.get('completedQuizzes', []).size() <= 1000)
+        && (data.get('notificationSettings', {}) is map);
+    }
+
+    function isValidNotification(data) {
+      return data.title is string && data.title.size() <= 200
+        && data.body is string && data.body.size() <= 1000
+        && data.type in ['registration', 'voting', 'booth', 'system']
+        && (data.get('region', 'National') is string);
+    }
+
+    function isValidChatSession(data) {
+      return data.userId == request.auth.uid
+        && data.title is string && data.title.size() <= 200
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChatMessage(data) {
+      return data.text is string && data.text.size() <= 10000
+        && data.sender in ['user', 'ai']
+        && data.timestamp == request.time;
+    }
+
+    // --- Collection Rules ---
+
+    match /userProfiles/{uid} {
+      allow get: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidUserProfile(incoming())
+                    && incoming().keys().hasAll(['uid', 'createdAt'])
+                    && incoming().keys().size() <= 11;
+      allow update: if isOwner(uid) && isValidUserProfile(incoming())
+                    && incoming().uid == existing().uid
+                    && incoming().createdAt == existing().createdAt
+                    && (
+                      incoming().diff(existing()).affectedKeys().hasOnly(['name', 'location', 'language', 'completedQuizzes', 'isRegistered', 'hasVoterId', 'region', 'notificationSettings'])
+                    );
+
+      match /inbox/{messageId} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+
+    match /systemNotifications/{notificationId} {
+      allow read: if isSignedIn();
+      allow write: if false; 
+    }
+
+    match /chatSessions/{sessionId} {
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      
+      allow create: if isSignedIn() 
+                    && isValidChatSession(incoming())
+                    && incoming().createdAt == request.time
+                    && incoming().updatedAt == request.time;
+      
+      allow update: if isSignedIn() 
+                    && existing().userId == request.auth.uid
+                    && isValidChatSession(incoming())
+                    && incoming().userId == existing().userId
+                    && incoming().createdAt == existing().createdAt
+                    && incoming().updatedAt == request.time
+                    && (
+                      incoming().diff(existing()).affectedKeys().hasOnly(['title', 'updatedAt'])
+                    );
+      
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+
+      match /messages/{messageId} {
+        allow list, get: if isSignedIn() && get(/databases/$(database)/documents/chatSessions/$(sessionId)).data.userId == request.auth.uid;
+        allow create: if isSignedIn() 
+                      && get(/databases/$(database)/documents/chatSessions/$(sessionId)).data.userId == request.auth.uid
+                      && isValidChatMessage(incoming());
+        allow update, delete: if false;
+      }
+    }
+
+    match /electionSteps/{stepId} {
+      // Anyone can read educational content
+      allow read: if true;
+      allow write: if isSignedIn(); // Allow authenticated users to initialize data
+    }
+
+    match /electionDates/{dateId} {
+      allow read: if true;
+      allow write: if isSignedIn();
+    }
+
+    match /quizzes/{quizId} {
+      allow read: if true;
+      allow write: if isSignedIn();
+    }
+  }
+}
